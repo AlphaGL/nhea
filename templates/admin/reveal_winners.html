@@ -1,0 +1,100 @@
+
+<!-- templates/admin/reveal_winners.html -->
+{% extends 'base.html' %}
+
+{% block title %}Reveal Winners - {{ event.name }}{% endblock %}
+
+{% block content %}
+<style>
+    .winner-card {
+        background: linear-gradient(135deg, #ffd700, #ffed4e);
+        border-radius: 15px;
+        padding: 2rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 10px 30px rgba(255, 215, 0, 0.3);
+    }
+
+    .winner-category {
+        font-size: 1.3rem;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 1rem;
+    }
+
+    .winner-info {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+    }
+
+    .winner-image {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+</style>
+
+<div class="card">
+    <div class="card-header">🏆 Reveal Winners - {{ event.name }}</div>
+    
+    {% if not event.results_announced %}
+    <div style="padding: 2rem; text-align: center; background: #fff3cd; margin: 1rem; border-radius: 8px;">
+        <h3 style="color: #856404; margin-bottom: 1rem;">⚠️ Winners Not Yet Revealed</h3>
+        <p style="color: #856404;">Once you click "Reveal Winners", the results will be visible to all users.</p>
+        <form method="post" style="margin-top: 1.5rem;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary" style="font-size: 1.2rem; padding: 1rem 2rem;" onclick="return confirm('Are you sure you want to reveal the winners? This action cannot be undone!');">
+                🎉 Reveal Winners to Public
+            </button>
+        </form>
+    </div>
+    {% else %}
+    <div style="padding: 2rem; text-align: center; background: #d4edda; margin: 1rem; border-radius: 8px;">
+        <h3 style="color: #155724;">✓ Winners Have Been Revealed</h3>
+        <p style="color: #155724;">Results are now visible to all users.</p>
+    </div>
+    {% endif %}
+</div>
+
+<h2 style="color: white; margin: 2rem 0;">Current Winners by Vote Count</h2>
+
+{% for item in categories_with_winners %}
+<div class="winner-card">
+    <div class="winner-category">🏆 {{ item.category.name }}</div>
+    <div class="winner-info">
+        {% if item.winner.nominee_image %}
+        <img src="{{ item.winner.nominee_image.url }}" class="winner-image" alt="{{ item.winner.nominee_name }}">
+        {% else %}
+        <div class="winner-image" style="background: linear-gradient(135deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center; color: white; font-size: 1.5rem;">
+            {{ item.winner.nominee_name|make_list|first }}
+        </div>
+        {% endif %}
+        
+        <div style="flex: 1;">
+            <h3>{{ item.winner.nominee_name }}</h3>
+            {% if item.winner.nominee_title %}
+            <p style="color: #666;">{{ item.winner.nominee_title }}</p>
+            {% endif %}
+            {% if item.winner.nominee_organization %}
+            <p style="color: #999;">{{ item.winner.nominee_organization }}</p>
+            {% endif %}
+        </div>
+        
+        <div style="text-align: center; padding: 1rem; background: #f8f9fa; border-radius: 8px;">
+            <div style="font-size: 2rem; font-weight: bold; color: var(--primary-color);">{{ item.vote_count }}</div>
+            <div style="color: #666; font-size: 0.9rem;">votes</div>
+        </div>
+    </div>
+</div>
+{% empty %}
+<p style="color: white; text-align: center; padding: 2rem;">No votes have been cast yet.</p>
+{% endfor %}
+
+<div style="margin-top: 2rem;">
+    <a href="{% url 'admin_event_detail' event.slug %}" class="btn btn-secondary">← Back to Event</a>
+</div>
+{% endblock %}

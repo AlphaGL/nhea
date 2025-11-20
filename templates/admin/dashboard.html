@@ -1,0 +1,153 @@
+<!-- templates/admin/dashboard.html -->
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - NHEA{% endblock %}
+
+{% block content %}
+<style>
+    .admin-header {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        text-align: center;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: bold;
+        color: var(--primary-color);
+    }
+
+    .stat-label {
+        color: #666;
+        margin-top: 0.5rem;
+    }
+
+    .events-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .events-table th,
+    .events-table td {
+        padding: 1rem;
+        text-align: left;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .events-table th {
+        background: #f8f9fa;
+        font-weight: 600;
+    }
+
+    .events-table tr:hover {
+        background: #f8f9fa;
+    }
+
+    .badge {
+        padding: 0.3rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .badge-success {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .badge-warning {
+        background: #fff3cd;
+        color: #856404;
+    }
+</style>
+
+<div class="admin-header">
+    <div>
+        <h1>🔐 Admin Dashboard</h1>
+        <p>Manage events, nominations, and analytics</p>
+    </div>
+    <a href="{% url 'manage_event' %}" class="btn btn-primary">+ Create New Event</a>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-number">{{ total_events }}</div>
+        <div class="stat-label">Total Events</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ total_nominations }}</div>
+        <div class="stat-label">Total Nominations</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ total_votes }}</div>
+        <div class="stat-label">Total Votes</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">All Events</div>
+    
+    <table class="events-table">
+        <thead>
+            <tr>
+                <th>Event Name</th>
+                <th>Date</th>
+                <th>Nominations</th>
+                <th>Votes</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for event in events %}
+            <tr>
+                <td>
+                    <strong>{{ event.name }}</strong><br>
+                    <small style="color: #666;">{{ event.slug }}</small>
+                </td>
+                <td>{{ event.event_date|date:"M d, Y" }}</td>
+                <td>{{ event.nomination_count }}</td>
+                <td>{{ event.vote_count }}</td>
+                <td>
+                    {% if event.is_active %}
+                    <span class="badge badge-success">Active</span>
+                    {% else %}
+                    <span class="badge badge-warning">Inactive</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'admin_event_detail' event.slug %}" class="btn btn-primary" style="padding: 0.5rem 1rem;">Manage</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" style="text-align: center; padding: 2rem;">No events yet. Create your first event!</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div style="margin-top: 2rem;">
+    <a href="{% url 'audit_logs' %}" class="btn btn-secondary">📋 View Audit Logs</a>
+</div>
+{% endblock %}

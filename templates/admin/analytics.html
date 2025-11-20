@@ -1,0 +1,125 @@
+<!-- templates/admin/analytics.html -->
+{% extends 'base.html' %}
+
+{% block title %}Analytics - {{ event.name }}{% endblock %}
+
+{% block content %}
+<style>
+    .chart-container {
+        background: white;
+        border-radius: 12px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .chart-title {
+        font-size: 1.3rem;
+        font-weight: bold;
+        margin-bottom: 1.5rem;
+        color: var(--primary-color);
+    }
+
+    .bar {
+        display: flex;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .bar-label {
+        width: 200px;
+        font-weight: 600;
+    }
+
+    .bar-track {
+        flex: 1;
+        height: 30px;
+        background: #e9ecef;
+        border-radius: 15px;
+        overflow: hidden;
+        margin: 0 1rem;
+    }
+
+    .bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        transition: width 0.5s ease;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding-right: 10px;
+        color: white;
+        font-weight: bold;
+    }
+
+    .nominee-list {
+        display: grid;
+        gap: 1rem;
+    }
+
+    .nominee-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 8px;
+        border-left: 4px solid var(--primary-color);
+    }
+</style>
+
+<div class="card">
+    <div class="card-header">📊 Analytics Dashboard - {{ event.name }}</div>
+    <a href="{% url 'admin_event_detail' event.slug %}" style="margin: 1rem;">← Back to Event</a>
+</div>
+
+<div class="chart-container">
+    <div class="chart-title">Votes by Category</div>
+    {% for cat in category_votes %}
+    <div class="bar">
+        <div class="bar-label">{{ cat.name }}</div>
+        <div class="bar-track">
+            <div class="bar-fill" style="width: {% widthratio cat.vote_count 100 100 %}%;">
+                {{ cat.vote_count }}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="chart-container">
+    <div class="chart-title">Top 10 Nominees</div>
+    <div class="nominee-list">
+        {% for nominee in top_nominees %}
+        <div class="nominee-item">
+            <div>
+                <strong>{{ nominee.nominee_name }}</strong><br>
+                <small style="color: #666;">{{ nominee.category.name }}</small>
+            </div>
+            <div style="text-align: right;">
+                <div style="font-size: 1.5rem; font-weight: bold; color: var(--primary-color);">{{ nominee.vote_count }}</div>
+                <div style="color: #666;">votes</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-number">{{ rsvp_count }}</div>
+        <div class="stat-label">Total RSVPs</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ physical_count }}</div>
+        <div class="stat-label">Physical Attendance</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ virtual_count }}</div>
+        <div class="stat-label">Virtual Attendance</div>
+    </div>
+</div>
+
+<div style="margin-top: 2rem;">
+    <a href="{% url 'export_votes' event.slug %}" class="btn btn-primary">📥 Export Vote Data (CSV)</a>
+</div>
+{% endblock %}

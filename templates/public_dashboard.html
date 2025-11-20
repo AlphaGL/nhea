@@ -1,0 +1,44 @@
+<!-- templates/public_dashboard.html -->
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - NHEA{% endblock %}
+
+{% block content %}
+<style>
+    .welcome-banner {
+        background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(255,255,255,0.9));
+        border-radius: 15px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+</style>
+
+<div class="welcome-banner">
+    <h1>Welcome, {{ user.username }}! 👋</h1>
+    <p>Explore active events and cast your votes</p>
+</div>
+
+<h2 style="color: white; margin-bottom: 1.5rem;">Active Events</h2>
+
+<div class="events-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 2rem;">
+    {% for event in events %}
+    <div style="background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+        {% if event.banner %}
+        <img src="{{ event.banner.url }}" style="width: 100%; height: 200px; object-fit: cover;">
+        {% else %}
+        <div style="width: 100%; height: 200px; background: linear-gradient(135deg, #667eea, #764ba2);"></div>
+        {% endif %}
+        
+        <div style="padding: 1.5rem;">
+            <h3 style="color: var(--primary-color); margin-bottom: 0.5rem;">{{ event.name }}</h3>
+            <p style="color: #666; margin-bottom: 1rem;">📅 {{ event.event_date|date:"F d, Y" }}</p>
+            <p>{{ event.description|truncatewords:15 }}</p>
+            <a href="{% url 'event_detail' event.slug %}" class="btn btn-primary" style="margin-top: 1rem;">View Event</a>
+        </div>
+    </div>
+    {% empty %}
+    <p style="color: white;">No active events at the moment.</p>
+    {% endfor %}
+</div>
+{% endblock %}

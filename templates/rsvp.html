@@ -1,0 +1,52 @@
+<!-- templates/rsvp.html -->
+{% extends 'base.html' %}
+
+{% block title %}RSVP - {{ event.name }}{% endblock %}
+
+{% block content %}
+<style>
+    .rsvp-form {
+        max-width: 600px;
+        margin: 0 auto;
+    }
+</style>
+
+<div class="rsvp-form">
+    <div class="card">
+        <div class="card-header">✅ RSVP for {{ event.name }}</div>
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="full_name">Full Name *</label>
+                <input type="text" id="full_name" name="full_name" class="form-control" value="{{ user.get_full_name }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="email">Email Address *</label>
+                <input type="email" id="email" name="email" class="form-control" value="{{ user.email }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone" name="phone" class="form-control" placeholder="+234 000 000 0000">
+            </div>
+            
+            <div class="form-group">
+                <label for="attendance_type">Attendance Type *</label>
+                <select id="attendance_type" name="attendance_type" class="form-control" required>
+                    <option value="physical">Physical Attendance</option>
+                    <option value="virtual">Virtual Attendance</option>
+                </select>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Submit RSVP</button>
+        </form>
+    </div>
+    
+    <div style="text-align: center; margin-top: 2rem;">
+        <a href="{% url 'event_detail' event.slug %}" style="color: white;">← Back to Event</a>
+    </div>
+</div>
+{% endblock %}

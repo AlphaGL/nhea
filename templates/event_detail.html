@@ -1,0 +1,111 @@
+<!-- templates/event_detail.html -->
+{% extends 'base.html' %}
+
+{% block title %}{{ event.name }} - NHEA{% endblock %}
+
+{% block content %}
+<style>
+    .event-header {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+
+    .event-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 2rem;
+    }
+
+    .categories-list {
+        display: grid;
+        gap: 1rem;
+    }
+
+    .category-item {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 10px;
+        border-left: 4px solid var(--primary-color);
+    }
+</style>
+
+<div class="event-header">
+    {% if event.logo %}
+    <img src="{{ event.logo.url }}" alt="{{ event.name }}" style="max-width: 150px; margin-bottom: 1rem;">
+    {% endif %}
+    <h1>{{ event.name }}</h1>
+    <p>{{ event.description }}</p>
+    
+    <!-- Countdown Timer -->
+    <div class="countdown-container" id="countdown-timer" data-event-date="{{ event.event_date|date:'c' }}">
+        <div class="countdown-item">
+            <div class="countdown-number" id="days">0</div>
+            <div class="countdown-label">Days</div>
+        </div>
+        <div class="countdown-item">
+            <div class="countdown-number" id="hours">0</div>
+            <div class="countdown-label">Hours</div>
+        </div>
+        <div class="countdown-item">
+            <div class="countdown-number" id="minutes">0</div>
+            <div class="countdown-label">Minutes</div>
+        </div>
+        <div class="countdown-item">
+            <div class="countdown-number" id="seconds">0</div>
+            <div class="countdown-label">Seconds</div>
+        </div>
+    </div>
+    
+    <div class="event-actions">
+        <a href="{% url 'voting' event.slug %}" class="btn btn-primary">🗳️ Vote Now</a>
+        <a href="{% url 'submit_nomination' event.slug %}" class="btn btn-secondary">📝 Submit Nomination</a>
+        <a href="{% url 'rsvp' event.slug %}" class="btn btn-primary">✅ RSVP</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">Award Categories</div>
+    <div class="categories-list">
+        {% for category in categories %}
+        <div class="category-item">
+            <h3>{{ category.name }}</h3>
+            <p>{{ category.description }}</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Countdown Timer
+    function updateCountdown() {
+        const eventDate = new Date(document.getElementById('countdown-timer').dataset.eventDate);
+        const now = new Date();
+        const diff = eventDate - now;
+
+        if (diff > 0) {
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            document.getElementById('days').textContent = days;
+            document.getElementById('hours').textContent = hours;
+            document.getElementById('minutes').textContent = minutes;
+            document.getElementById('seconds').textContent = seconds;
+        } else {
+            document.getElementById('countdown-timer').innerHTML = '<h2 style="color: var(--success);">Event is Live! 🎉</h2>';
+        }
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+</script>
+{% endblock %}
+{% endblock %}

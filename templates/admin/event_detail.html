@@ -1,0 +1,140 @@
+<!-- templates/admin/event_detail.html -->
+{% extends 'base.html' %}
+
+{% block title %}Manage {{ event.name }}{% endblock %}
+
+{% block content %}
+<style>
+    .action-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-top: 2rem;
+    }
+
+    .action-card {
+        background: white;
+        border-radius: 12px;
+        padding: 2rem;
+        text-align: center;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        transition: transform 0.3s;
+        cursor: pointer;
+    }
+
+    .action-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .action-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+    }
+
+    .action-title {
+        font-size: 1.2rem;
+        font-weight: bold;
+        margin-bottom: 0.5rem;
+    }
+
+    .action-desc {
+        color: #666;
+        font-size: 0.9rem;
+    }
+</style>
+
+<div class="card">
+    <div class="card-header">Event Management - {{ event.name }}</div>
+    
+    <div style="padding: 1rem;">
+        <p><strong>Slug:</strong> {{ event.slug }}</p>
+        <p><strong>Event Date:</strong> {{ event.event_date|date:"F d, Y g:i A" }}</p>
+        <p><strong>Status:</strong> 
+            {% if event.is_active %}
+            <span class="badge badge-success">Active</span>
+            {% else %}
+            <span class="badge badge-warning">Inactive</span>
+            {% endif %}
+        </p>
+        <p><strong>Results Announced:</strong> 
+            {% if event.results_announced %}
+            <span class="badge badge-success">Yes</span>
+            {% else %}
+            <span class="badge badge-warning">No</span>
+            {% endif %}
+        </p>
+    </div>
+</div>
+
+<div class="action-grid">
+    <a href="{% url 'manage_categories' event.slug %}" style="text-decoration: none; color: inherit;">
+        <div class="action-card">
+            <div class="action-icon">📋</div>
+            <div class="action-title">Manage Categories</div>
+            <div class="action-desc">Add, edit, or remove award categories</div>
+            <div style="margin-top: 1rem; font-weight: bold; color: var(--primary-color);">
+                {{ categories.count }} categories
+            </div>
+        </div>
+    </a>
+
+    <a href="{% url 'manage_nominations' event.slug %}" style="text-decoration: none; color: inherit;">
+        <div class="action-card">
+            <div class="action-icon">👥</div>
+            <div class="action-title">Manage Nominations</div>
+            <div class="action-desc">Review and approve nominations</div>
+            <div style="margin-top: 1rem; font-weight: bold; color: var(--primary-color);">
+                {{ event.nominations.count }} nominations
+            </div>
+        </div>
+    </a>
+
+    <a href="{% url 'analytics' event.slug %}" style="text-decoration: none; color: inherit;">
+        <div class="action-card">
+            <div class="action-icon">📊</div>
+            <div class="action-title">Analytics</div>
+            <div class="action-desc">View voting stats and reports</div>
+            <div style="margin-top: 1rem; font-weight: bold; color: var(--primary-color);">
+                {{ event.votes.count }} votes cast
+            </div>
+        </div>
+    </a>
+
+    <a href="{% url 'reveal_winners' event.slug %}" style="text-decoration: none; color: inherit;">
+        <div class="action-card">
+            <div class="action-icon">🏆</div>
+            <div class="action-title">Reveal Winners</div>
+            <div class="action-desc">Announce winners to the public</div>
+            {% if event.results_announced %}
+            <div style="margin-top: 1rem; font-weight: bold; color: var(--success);">
+                ✓ Winners Revealed
+            </div>
+            {% else %}
+            <div style="margin-top: 1rem; font-weight: bold; color: var(--warning);">
+                Not yet revealed
+            </div>
+            {% endif %}
+        </div>
+    </a>
+
+    <a href="{% url 'edit_event' event.slug %}" style="text-decoration: none; color: inherit;">
+        <div class="action-card">
+            <div class="action-icon">⚙️</div>
+            <div class="action-title">Edit Event</div>
+            <div class="action-desc">Update event details and branding</div>
+        </div>
+    </a>
+
+    <a href="{% url 'export_votes' event.slug %}" style="text-decoration: none; color: inherit;">
+        <div class="action-card">
+            <div class="action-icon">📥</div>
+            <div class="action-title">Export Data</div>
+            <div class="action-desc">Download vote data as CSV</div>
+        </div>
+    </a>
+</div>
+
+<div style="margin-top: 2rem;">
+    <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">← Back to Dashboard</a>
+</div>
+{% endblock %}

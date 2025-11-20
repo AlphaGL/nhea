@@ -1,0 +1,139 @@
+
+<!-- templates/admin/manage_nominations.html -->
+{% extends 'base.html' %}
+
+{% block title %}Manage Nominations - {{ event.name }}{% endblock %}
+
+{% block content %}
+<style>
+    .filter-tabs {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .filter-tab {
+        padding: 0.8rem 1.5rem;
+        border: none;
+        background: white;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+
+    .filter-tab.active {
+        background: var(--primary-color);
+        color: white;
+    }
+
+    .nominations-list {
+        display: grid;
+        gap: 1.5rem;
+    }
+
+    .nomination-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        display: flex;
+        gap: 1.5rem;
+        align-items: start;
+    }
+
+    .nomination-image {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        object-fit: cover;
+        flex-shrink: 0;
+    }
+
+    .nomination-details {
+        flex: 1;
+    }
+
+    .nomination-actions {
+        display: flex;
+        gap: 0.5rem;
+        flex-shrink: 0;
+    }
+</style>
+
+<div class="card">
+    <div class="card-header">Manage Nominations - {{ event.name }}</div>
+    
+    <div style="padding: 1rem;">
+        <div class="filter-tabs">
+            <a href="?status=all" class="filter-tab {% if status_filter == 'all' %}active{% endif %}">
+                All ({{ event.nominations.count }})
+            </a>
+            <a href="?status=pending" class="filter-tab {% if status_filter == 'pending' %}active{% endif %}">
+                Pending ({{ event.nominations.filter(status='pending').count }})
+            </a>
+            <a href="?status=approved" class="filter-tab {% if status_filter == 'approved' %}active{% endif %}">
+                Approved ({{ event.nominations.filter(status='approved').count }})
+            </a>
+            <a href="?status=rejected" class="filter-tab {% if status_filter == 'rejected' %}active{% endif %}">
+                Rejected ({{ event.nominations.filter(status='rejected').count }})
+            </a>
+        </div>
+
+        <div class="nominations-list">
+            {% for nomination in nominations %}
+            <div class="nomination-card">
+                {% if nomination.nominee_image %}
+                <img src="{{ nomination.nominee_image.url }}" class="nomination-image" alt="{{ nomination.nominee_name }}">
+                {% else %}
+                <div class="nomination-image" style="background: linear-gradient(135deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem;">
+                    {{ nomination.nominee_name|make_list|first }}
+                </div>
+                {% endif %}
+
+                <div class="nomination-details">
+                    <h3>{{ nomination.nominee_name }}</h3>
+                    <p><strong>Category:</strong> {{ nomination.category.name }}</p>
+                    {% if nomination.nominee_title %}
+                    <p><strong>Title:</strong> {{ nomination.nominee_title }}</p>
+                    {% endif %}
+                    {% if nomination.nominee_organization %}
+                    <p><strong>Organization:</strong> {{ nomination.nominee_organization }}</p>
+                    {% endif %}
+                    {% if nomination.nominee_bio %}
+                    <p style="margin-top: 0.5rem; color: #666;">{{ nomination.nominee_bio|truncatewords:30 }}</p>
+                    {% endif %}
+                    <p style="margin-top: 0.5rem; color: #999; font-size: 0.9rem;">
+                        Submitted: {{ nomination.created_at|date:"M d, Y" }}
+                        {% if nomination.submitted_by %}
+                        by {{ nomination.submitted_by.email }}
+                        {% endif %}
+                    </p>
+                    <span class="badge badge-{% if nomination.status == 'approved' %}success{% elif nomination.status == 'rejected' %}danger{% else %}warning{% endif %}">
+                        {{ nomination.get_status_display }}
+                    </span>
+                </div>
+
+                <div class="nomination-actions">
+                    {% if nomination.status != 'approved' %}
+                    <a href="{% url 'approve_nomination' nomination.id %}" class="btn btn-primary" onclick="return confirm('Approve this nomination?');">
+                        ✓ Approve
+                    </a>
+                    {% endif %}
+                    {% if nomination.status != 'rejected' %}
+                    <a href="{% url 'reject_nomination' nomination.id %}" class="btn btn-danger" onclick="return confirm('Reject this nomination?');">
+                        ✗ Reject
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <p style="text-align: center; padding: 2rem; color: #666;">No nominations found.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div style="margin-top: 2rem;">
+    <a href="{% url 'admin_event_detail' event.slug %}" class="btn btn-secondary">← Back to Event</a>
+</div>
+{% endblock %}

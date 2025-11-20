@@ -1,0 +1,105 @@
+
+<!-- templates/admin/manage_event.html -->
+{% extends 'base.html' %}
+
+{% block title %}{% if event %}Edit{% else %}Create{% endif %} Event{% endblock %}
+
+{% block content %}
+<style>
+    .event-form {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .color-picker-group {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .color-input {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .color-preview {
+        width: 50px;
+        height: 50px;
+        border-radius: 8px;
+        border: 2px solid #ddd;
+    }
+</style>
+
+<div class="event-form">
+    <div class="card">
+        <div class="card-header">{% if event %}Edit Event{% else %}Create New Event{% endif %}</div>
+        
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="name">Event Name *</label>
+                <input type="text" id="name" name="name" class="form-control" value="{{ event.name }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="slug">URL Slug * (e.g., nhea-2025)</label>
+                <input type="text" id="slug" name="slug" class="form-control" value="{{ event.slug }}" pattern="[a-z0-9-]+" required>
+                <small style="color: #666;">Only lowercase letters, numbers, and hyphens</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="description">Description *</label>
+                <textarea id="description" name="description" class="form-control" rows="4" required>{{ event.description }}</textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="event_date">Event Date & Time *</label>
+                <input type="datetime-local" id="event_date" name="event_date" class="form-control" value="{{ event.event_date|date:'Y-m-d\TH:i' }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Theme Colors</label>
+                <div class="color-picker-group">
+                    <div class="color-input">
+                        <label for="primary_color">Primary</label>
+                        <input type="color" id="primary_color" name="primary_color" value="{{ event.primary_color|default:'#0066cc' }}" class="color-preview">
+                    </div>
+                    <div class="color-input">
+                        <label for="secondary_color">Secondary</label>
+                        <input type="color" id="secondary_color" name="secondary_color" value="{{ event.secondary_color|default:'#00cc66' }}" class="color-preview">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="logo">Event Logo</label>
+                {% if event.logo %}
+                <div style="margin-bottom: 1rem;">
+                    <img src="{{ event.logo.url }}" style="max-width: 150px; border-radius: 8px;">
+                </div>
+                {% endif %}
+                <input type="file" id="logo" name="logo" class="form-control" accept="image/*">
+            </div>
+            
+            <div class="form-group">
+                <label for="banner">Event Banner</label>
+                {% if event.banner %}
+                <div style="margin-bottom: 1rem;">
+                    <img src="{{ event.banner.url }}" style="max-width: 100%; border-radius: 8px;">
+                </div>
+                {% endif %}
+                <input type="file" id="banner" name="banner" class="form-control" accept="image/*">
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                {% if event %}Update Event{% else %}Create Event{% endif %}
+            </button>
+        </form>
+    </div>
+    
+    <div style="text-align: center; margin-top: 2rem;">
+        <a href="{% if event %}{% url 'admin_event_detail' event.slug %}{% else %}{% url 'admin_dashboard' %}{% endif %}" class="btn btn-secondary">← Back</a>
+    </div>
+</div>
+{% endblock %}

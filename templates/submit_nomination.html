@@ -1,0 +1,94 @@
+
+<!-- templates/submit_nomination.html -->
+{% extends 'base.html' %}
+
+{% block title %}Submit Nomination - {{ event.name }}{% endblock %}
+
+{% block content %}
+<style>
+    .nomination-form {
+        max-width: 700px;
+        margin: 0 auto;
+    }
+
+    .file-upload {
+        border: 2px dashed var(--border-color);
+        border-radius: 8px;
+        padding: 2rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .file-upload:hover {
+        border-color: var(--primary-color);
+        background: #f8f9fa;
+    }
+
+    .file-upload input[type="file"] {
+        display: none;
+    }
+</style>
+
+<div class="nomination-form">
+    <div class="card">
+        <div class="card-header">📝 Submit a Nomination</div>
+        
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="category">Category *</label>
+                <select id="category" name="category" class="form-control" required>
+                    <option value="">Select a category</option>
+                    {% for category in categories %}
+                    <option value="{{ category.id }}">{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="nominee_name">Nominee Name *</label>
+                <input type="text" id="nominee_name" name="nominee_name" class="form-control" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="nominee_title">Nominee Title/Position</label>
+                <input type="text" id="nominee_title" name="nominee_title" class="form-control" placeholder="e.g., Chief Medical Officer">
+            </div>
+            
+            <div class="form-group">
+                <label for="nominee_organization">Organization</label>
+                <input type="text" id="nominee_organization" name="nominee_organization" class="form-control" placeholder="e.g., General Hospital Lagos">
+            </div>
+            
+            <div class="form-group">
+                <label for="nominee_bio">Nominee Bio/Achievements</label>
+                <textarea id="nominee_bio" name="nominee_bio" class="form-control" rows="5" placeholder="Tell us about the nominee's achievements and why they deserve this award..."></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label>Nominee Photo</label>
+                <div class="file-upload" onclick="document.getElementById('nominee_image').click()">
+                    <div style="font-size: 2rem; margin-bottom: 1rem;">📷</div>
+                    <p>Click to upload nominee photo</p>
+                    <p style="color: #999; font-size: 0.9rem;">JPG, PNG (Max 5MB)</p>
+                    <input type="file" id="nominee_image" name="nominee_image" accept="image/*">
+                    <div id="file-name" style="margin-top: 1rem; color: var(--primary-color); font-weight: 600;"></div>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Submit Nomination</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.getElementById('nominee_image').addEventListener('change', function(e) {
+        const fileName = e.target.files[0]?.name;
+        if (fileName) {
+            document.getElementById('file-name').textContent = '✓ ' + fileName;
+        }
+    });
+</script>
+{% endblock %}
