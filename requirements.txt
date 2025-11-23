@@ -7,5 +7,12 @@ Pillow==10.1.0
 dj-database-url==2.3.0
 python-decouple==3.8
 
-# Added because Vercel does NOT include pkg_resources
-setuptools
+# PostgreSQL adapter for Django (required for Vercel serverless environment)
+psycopg2-binary==2.9.9
+
+# Provides pkg_resources needed by djangorestframework-simplejwt
+setuptools>=65.0.0
+
+# Additional recommended packages for production
+gunicorn==21.2.0
+whitenoise==6.6.0
