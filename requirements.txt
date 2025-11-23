@@ -5,6 +5,7 @@ django-cors-headers==4.3.0
 Pillow==10.1.0
 
 dj-database-url==2.3.0
-
-# Environment variables
 python-decouple==3.8
+
+# Added because Vercel does NOT include pkg_resources
+setuptools
