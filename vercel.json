@@ -1,0 +1,23 @@
+{
+    "builds": [
+        {
+            "src": "nhea_platform/wsgi.py",
+            "use": "@vercel/python",
+            "config" : {
+                "maxLambdaSize": "15mb",
+                "runtime": "python3.12",
+                "buildCommand" : "bash setup.sh"
+            }
+        }
+    ],
+    "routes":[
+        {
+            "src": "/(.*)",
+            "dest": "nhea_platform/wsgi.py"
+        },
+        {
+            "src": "/static/(.*)",
+            "dest": "/static/$1"
+        }
+    ]
+}
